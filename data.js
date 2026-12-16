@@ -12,7 +12,7 @@ const ME = { name: "Alice Admin", ini: "AA", role: "Administrator" };
 function iso(d) { return d.getFullYear() + "-" + String(d.getMonth() + 1).padStart(2, "0") + "-" + String(d.getDate()).padStart(2, "0"); }
 
 /* ---------- roles ---------- */
-/* the five personas in the persona matrix. Trainees' managers are not users — they only get emails. */
+/* portal roles. Classroom: Trainee, Instructor · Field: Mentor · System: Administrator, Super User. A person can hold several. */
 const ROLES = [["TRAINEE", "Trainee"], ["INSTRUCTOR", "Instructor"], ["MENTOR", "Mentor"], ["ADMINISTRATOR", "Administrator"], ["SUPER_USER", "Super User"]];
 const PROTECTED = ["ADMINISTRATOR", "SUPER_USER"];
 
@@ -122,11 +122,11 @@ function buildUsers() {
   for (let i = 0; i < 64; i++) add(FIRSTS[i % FIRSTS.length], LASTS[(i * 5 + Math.floor(i / FIRSTS.length)) % LASTS.length], "TRAINEE", { site: SITES[i % SITES.length][0], joined: 8 + (i * 3) % 70 });
   add("Uma", "Shah", "TRAINEE", { status: "INACTIVE", note: "Exited · Oct 2" }); add("Caleb", "Flores", "TRAINEE", { status: "INACTIVE", note: "Exited · Sep 18" });
   add("Ivy", "Russell", "MENTOR", { seen: 104 }); add("Paul", "Grant", "INSTRUCTOR", { seen: 96, site: "Austin" });
-  // signed in this week: Trainee straight away; anything else was requested and needs Admin approval (see ACCESS0)
-  add("Kofi", "Mensah", "TRAINEE", { site: "Houston", seen: 0, joined: 1, chose: 1 }); add("Lara", "Quinn", "TRAINEE", { seen: 0, joined: 2, chose: 2 });
-  add("Jane", "Doe", "TRAINEE", { seen: 0, joined: 1, chose: 1 }); add("Ben", "Fox", "INSTRUCTOR", { site: "Austin", seen: 0, joined: 3, chose: 3 });
-  // added by the admin with a company account, not signed in yet (Trainee by default)
-  add("Test", "Three", "TRAINEE", { seen: null, joined: 0, nocoh: true }); add("Nia", "Brooks", "TRAINEE", { site: "San Antonio", seen: null, joined: 1, nocoh: true });
+  // signed in this week and chose their own role from the dropdown (no approval) — the Admin reviews and corrects (see CHOICE0)
+  add("Kofi", "Mensah", "TRAINEE", { site: "Houston", seen: 0, joined: 1, chose: 1 }); add("Lara", "Quinn", "MENTOR", { seen: 0, joined: 2, chose: 2 });
+  add("Jane", "Doe", "INSTRUCTOR", { seen: 0, joined: 1, chose: 1, dirTitle: "Fiber Technician (new hire)" }); add("Ben", "Fox", "INSTRUCTOR", { site: "Austin", seen: 0, joined: 3, chose: 3 });
+  // added by the admin, no role yet — the Admin assigns one, or they pick one at first sign-in
+  add("Test", "Three", "PENDING", { seen: null, joined: 0, nocoh: true }); add("Nia", "Brooks", "PENDING", { site: "San Antonio", seen: null, joined: 1, nocoh: true });
   add("Ana", "Ortiz", "MENTOR", { seen: 1, joined: 41, site: "Houston" });
   /* ---- temporary IDs: created by the instructor at enrollment for new hires with no company account ----
      They sign in with the temporary ID + a one-time password, then set their own password. The company account is
@@ -134,7 +134,8 @@ function buildUsers() {
   const tr = u.filter(x => x.role === "TRAINEE" && x.status === "ACTIVE");
   PROV0.forEach(([i, seq, st, on]) => { const t = tr[i]; Object.assign(t, { email: "", emp: "", tmp: `TMP-${SITE_CODE[t.site]}-${String(seq).padStart(5, "0")}`, tmpBy: SITE_LEAD[t.site], tmpOn: on, acct: { status: st, otp: ["sent", "slip", "nocontact"].includes(st) ? "Rk7-" + seq + "pQ" : null, sent: st === "sent" ? "Nov 5" : null, tries: 0 } }, ["sent", "slip", "nocontact"].includes(st) ? { seen: null } : {}); });
   LINKED0.forEach(([i, seq, by, ago]) => Object.assign(tr[i], { fromTmp: `TMP-${SITE_CODE[tr[i].site]}-${String(seq).padStart(5, "0")}`, linkedBy: by, linkedAgo: ago }));
-  u.forEach(x => x.personas = x.role === "PENDING" ? [] : x.role === "TRAINEE" ? ["TRAINEE"] : x.chose ? ["TRAINEE", x.role] : [x.role]);
+  u.forEach(x => x.personas = x.role === "PENDING" ? [] : [x.role]);
+  const ben = u.find(x => x.first === "Ben" && x.last === "Fox"); ben.personas = ["INSTRUCTOR", "TRAINEE"]; /* instructor also enrolled as a trainee */
   return u;
 }
 /* [trainee index, sequence, sign-in status, created on] · status as in the Instructor prototype:
@@ -142,17 +143,15 @@ function buildUsers() {
 const PROV0 = [[58, 591, "sent", "Nov 4"], [59, 588, "in", "Oct 5"], [60, 427, "in", "Sep 21"], [61, 433, "in", "Oct 19"], [62, 402, "locked", "Aug 31"], [63, 592, "nocontact", "Nov 4"], [48, 590, "slip", "Nov 3"], [55, 431, "in", "Sep 21"]];
 /* trainees who started on a temporary ID and were linked to a company account later: [trainee index, sequence, linked by, days ago] */
 const LINKED0 = [[0, 412, "Tomás Nguyen", 41], [5, 418, "Alice Admin", 33], [10, 421, "Victor Cruz", 27]];
-/* persona access requests: [user (first last), requested persona, status, days ago, how they signed in, decided by, reason] */
-const ACCESS0 = [["Kofi Mensah", "ADMINISTRATOR", "PENDING", 1, "Company sign-in"], ["Lara Quinn", "MENTOR", "PENDING", 0, "Company sign-in"],
-  ["@60", "INSTRUCTOR", "PENDING", 0, "Temporary ID sign-in"], ["Ben Fox", "INSTRUCTOR", "APPROVED", 3, "Company sign-in", "Victor Cruz", "On the Austin instructor roster"],
-  ["Jane Doe", "SUPER_USER", "REJECTED", 2, "Company sign-in", "Alice Admin", "Not on the program office list — trainee only"]];
+/* roles people picked for themselves at first sign-in: [user, role, days ago, how they signed in] — granted straight away, the Admin corrects mistakes */
+const CHOICE0 = [["Kofi Mensah", "TRAINEE", 1, "Company sign-in"], ["Lara Quinn", "MENTOR", 2, "Company sign-in"], ["Jane Doe", "INSTRUCTOR", 1, "Company sign-in"], ["Ben Fox", "INSTRUCTOR", 3, "Company sign-in"], ["@60", "TRAINEE", 5, "Temporary ID sign-in"]];
 /* role descriptions shown in User management → Roles: [summary, can, good to know] */
 const ROLE_INFO = {
-  TRAINEE: ["Learns: completes lessons, checks and exams, records field visits and gives the field visit survey.", ["See the schedule and daily plan", "Complete lessons and confirm them (Code of Conduct)", "Take knowledge checks, exams and the competency check", "Record field visit attendance and complete the survey", "Download own learning record and certificate"], ["Everyone has this persona by default", "New hires without a company account get a temporary ID from their instructor", "Their manager gets emails, not an account"]],
-  INSTRUCTOR: ["Runs the cohort end to end.", ["Create cohorts, add trainees and set managers' emails", "Take attendance and track progress", "Score practicals, upload exam scores, release results and allow retakes", "Graduate trainees or record exits", "Run cohort reports and send the weekly scorecard", "View the portal as a trainee"], ["Requested at sign-in · needs Admin approval", "Gets an email when assigned as lead or cover"]],
-  MENTOR: ["Coaches in the field.", ["Becomes a trainee's mentor (assigned by the trainee's manager)", "Fill observation forms — coaching, no pass or fail"], ["Requested at sign-in · needs Admin approval", "Gets an email when feedback is added to a form"]],
-  ADMINISTRATOR: ["Sets up the program and manages people. Secondary SPOC: can do every instructor cohort and training task.", ["Courses, lessons, resources and program templates", "Checkpoints, pass marks, forms, graduation rules and holidays", "Add users, issue temporary IDs and change roles", "Run cohorts, assess, give field-visit feedback, graduate and exit", "All reports and metrics, every location"], ["Keep at least two administrators", "Requested at sign-in · needs Admin approval with a reason"]],
-  SUPER_USER: ["Views all reports and metrics — cohort, program, region and state.", ["See every report and metric", "Run cohort reports and exports"], ["Does not change anything", "Requested at sign-in · needs Admin approval with a reason"]]};
+  TRAINEE: ["Classroom role · learns: completes lessons, checks and exams, records field visits and gives one overall survey per visit.", ["See the schedule and daily plan", "Complete lessons and confirm them (Code of Conduct)", "Take knowledge checks, exams and the competency check", "Record field visits and complete the visit survey", "Download own learning record and certificate"], ["Can be picked at first sign-in, or assigned by the Admin", "New hires without an ATTUID get a temporary ID (Instructor or Admin)"]],
+  INSTRUCTOR: ["Classroom role · runs cohorts. A cohort can have several trainers.", ["Enroll trainees and issue temporary IDs", "Take attendance and track progress", "Score practicals, upload exam scores, release results and allow retakes", "Graduate trainees or record exits", "Run cohort reports"], ["Can be picked at first sign-in — the Admin corrects it if it's wrong", "Can also be enrolled as a trainee"]],
+  MENTOR: ["Field role · coaches trainees on field visits.", ["Self-registers and links to their own trainee", "Fills the observation forms for each visit (coaching, no pass or fail)"], ["No approval — the Admin only views and corrects mentor links", "Gets an email when the Admin gives feedback on a form"]],
+  ADMINISTRATOR: ["Administers the whole site — can do everything any other role can.", ["Program set-up: cohorts, templates, trainings, checkpoints, field-visit settings", "Users, temporary IDs and roles", "Trainers, covers, moves and mentor links", "Certificates for any trainee", "All reports, every location, with exports"], ["Assigned by an Administrator only", "Keep at least two administrators"]],
+  SUPER_USER: ["Views all reports and metrics — program, location and cohort.", ["See every report and metric", "Export reports"], ["Assigned by an Administrator only", "Does not change anything"]]};
 
 /* ---------- evaluation forms, notifications, reports ---------- */
 const FORMS0 = [
@@ -172,10 +171,9 @@ const NOTIF0 = [
   ["Holiday calendar running out", "Administrator", "60 days before", ["30 days before", "60 days before", "90 days before"], "Email"],
   ["Day unlocked", "Trainee", "At unlock", ["At unlock", "Evening before"], "In-app"], ["Behind on lessons", "Trainee", "Day after it closes", ["Day after it closes", "2 days after"], "In-app + email"],
   ["Ride-along reminder", "Trainee", "24h before", ["24h before", "48h before", "Morning of"], "In-app + email"], ["Checkpoint result released", "Trainee", "Immediately", ["Immediately"], "In-app + email"],
-  ["Evaluation waiting", "Instructor", "2 days after session", ["1 day after session", "2 days after session"], "In-app"], ["Trainee off-track", "Manager", "Weekly digest", ["Immediately", "Daily digest", "Weekly digest"], "Email"],
+  ["Evaluation waiting", "Instructor", "2 days after session", ["1 day after session", "2 days after session"], "In-app"],
   ["AT&T ID to link", "Administrator", "When a request comes in", ["When a request comes in", "Daily digest"], "In-app + email"], ["Temporary ID not linked in time", "Administrator", "Weekly digest", ["Daily digest", "Weekly digest"], "In-app + email"]];
-const REPORTS0 = [["Attendance tracking", "Excel", "Weekly", "Instructor, Manager"], ["Cohort performance", "Excel", "Weekly", "Instructor, Manager, Super User"], ["Graduation tracking", "Excel", "Weekly", "Manager, Super User"],
-  ["Competency assessments", "Excel", "Weekly", "Instructor, Super User"], ["Survey results", "Excel", "Monthly", "Instructor"], ["Learner scorecards", "PDF", "Weekly", "Manager, Super User"]];
+
 /* resources: [title, type, who sees it, applies to, opens in last 30 days, archived note] */
 const RES0 = [["Learning portal home", "Link", ["Trainee", "Instructor"], "Program", 412], ["Fiber safety handbook", "Document", ["Trainee", "Instructor", "Mentor"], "Program", 288],
   ["Asbestos work procedures card", "Handout", ["Trainee", "Instructor", "Mentor"], "Safety Fundamentals", 164], ["Glove air-test & FVD station checklist", "Checklist", ["Instructor"], "Safety Fundamentals", 37],
@@ -200,10 +198,17 @@ const COH0 = [["C1", "Dallas · NH-26-09", "Dallas", "T1", "2026-09-21", "Tomás
   ["C3", "Austin · NH-26-08", "Austin", "T1", "2026-08-31", "Oscar Reed", 4],
   ["C4", "San Antonio · NH-26-11", "San Antonio", "T1", "2026-11-30", "Maria Lopez", 0],
   ["C5", "Oklahoma City · NH-26-10", "Oklahoma City", "T1", "2026-10-05", "Rachel Moore", 2]];
-/* trainees' managers — they only receive emails (scorecards, moves, graduation, exits) */
-const MGRS = ["priya.rao@att.com", "daniel.ortiz@att.com", "grace.lin@att.com", "mike.dunn@att.com"];
 /* checkpoints: [id, name, type, week, day, pass mark %, evaluation form] — week/day are on the 9-week template */
 const CPS0 = [["kc", "Knowledge checks (average)", "Knowledge check", 0, 0, 80, ""], ["climb", "Climb practical", "Practical", 1, 5, 70, "climb"],
   ["scc", "Safety Competency Check", "Exam", 3, 4, 80, "scc"], ["capw", "Capstone · written", "Exam", 7, 4, 75, ""], ["capp", "Capstone · practical", "Practical", 7, 5, 70, "cap"]];
 const OBS_NOTES = ["Safe ladder setup and good PPE habits. Rushed the drop labelling at the NID.", "Confident with the customer. Needs practice reading the light-level test.",
   "Clean connectorization; slow on closeout paperwork.", "Asked good questions. Let them lead the next install.", "Struggled with the aerial terminal; coached on bonding and grounding."];
+
+/* ---------- company directory (WebPhone) — mocked: ATTUID → title, site, supervisor ATTUID ----------
+   Pending technical check: can the portal read WebPhone? Until then this mock stands in and the Admin can override. */
+const DIR_EXTRA = [["dr0101", "Denise Ramos", "Director, Field Training", "Dallas", ""], ["sl0210", "Sergio Lane", "Supervisor, Field Ops – Dallas", "Dallas", "dr0101"], ["mw0220", "Monica Webb", "Supervisor, Field Ops – Houston", "Houston", "dr0101"],
+  ["gk0230", "Gavin Kerr", "Supervisor, Field Ops – Austin", "Austin", "dr0101"], ["hb0240", "Helena Brandt", "Supervisor, Field Ops – San Antonio", "San Antonio", "dr0101"], ["fo0250", "Frank Osei", "Supervisor, Field Ops – Oklahoma City", "Oklahoma City", "dr0101"],
+  ["ac5101", "Adrian Cole", "Fiber Technician (new hire)", "Dallas", "sl0210"], ["bp5102", "Bianca Price", "Fiber Technician (new hire)", "Dallas", "sl0210"], ["cn5103", "Calvin Nash", "Fiber Technician (new hire)", "Houston", "mw0220"],
+  ["dv5104", "Dalia Vance", "Fiber Technician (new hire)", "Austin", "gk0230"], ["ew5105", "Elliot Ward", "Senior Fiber Technician", "Houston", "mw0220"], ["fm5106", "Farah Malik", "Training Instructor", "San Antonio", "hb0240"]];
+const SITE_SUP = { Dallas: "sl0210", Houston: "mw0220", Austin: "gk0230", "San Antonio": "hb0240", "Oklahoma City": "fo0250" };
+const DIR_TITLE = { TRAINEE: "Fiber Technician (new hire)", INSTRUCTOR: "Training Instructor", MENTOR: "Senior Fiber Technician", ADMINISTRATOR: "Program Administrator", SUPER_USER: "Program Analyst", PENDING: "Fiber Technician" };

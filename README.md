@@ -1,61 +1,74 @@
-# Fiber Academy · Administrator prototype (v6 · aligned with Instructor v19)
+# Fiber Academy · Administrator prototype (v7 · client requirements)
 
-Open `index.html` in Chrome or Edge. Demo date Tue, Nov 10 2026. **Reset** (bottom bar) restores demo data. **Sign-in demo** (bottom bar) shows what trainees and staff see when they sign in.
+Open `index.html` in Chrome or Edge. Demo date Tue, Nov 10 2026. **Reset** (bottom bar) restores demo data. **Sign-in demo** shows what users see at sign-in.
 
-## What changed in v6
+**Core principle:** the Admin administers the whole site and can do everything any other role can. That includes certificates, trainee view, mentor links and temporary IDs.
 
-### 1 · Admin modules aligned with the Instructor prototype
-- **All cohorts** (Training › All cohorts) uses the same layout as the Instructor's All cohorts page, across every location:
-  - KPI cards you click to filter: Active, Graduating soon, Needs attention, Upcoming.
-  - Search, location filter and sort.
-  - A timeline of active cohorts.
-  - Cohort cards with a week ladder, figures and status mix.
-  - Upcoming and Closed lists.
-  - Click a cohort to open it; the breadcrumb goes back to All cohorts. The cohort tabs are unchanged.
-- **Trainee sign-in** (Training › Trainee sign-in) is the Instructor's screen across every location:
-  - KPIs: Needs you, Not signed in yet, Using temporary ID, Linked.
-  - Print slip, Resend, Reset password and Link company account.
-  - **Link accounts in bulk**, with the same preview and per-line statuses.
-- **Temporary IDs module removed.** It's gone from the sidebar, the dashboard and Progression rules, along with "Issue IDs in advance" and Admin-created codes.
+## Change log (mapped to the client requirements)
 
-### 2 · Enrollment and temporary IDs
-- Instructors enroll new hires. A temporary ID (`TMP-DAL-00591`) is created only at that point, and the demo data shows which instructor created each one and when.
-- **Users › New user**:
-  - Starts with **"Already enrolled by an instructor?"** — search a name or TMP ID to see the existing temporary ID, created by and cohort, read-only.
-  - Typing a name that matches an enrolled trainee shows the same notice.
-  - The Admin can only add people **with a company account** (user ID `ab1235` or `ab1235@att.com`, same rule as Instructor v19). There is no "generate temporary ID" option anywhere.
-- Opening a trainee on a temporary ID shows the ID **read-only** with **Link company account** and **Reset password**.
-- Bulk import and "new trainees" in a cohort need a company user ID. Rows without one are skipped with a message saying the instructor enrolls them.
+### 1 · Cohort and program setup
+- **Kept:** create a cohort, pick a template (the 9-week program is the default; the screen supports several), and change the template for one cohort.
+- **Added:** *Add training* on a cohort (Schedule tab and Cohort setup). It adds a course module on a chosen week and day for that cohort only, marked "Added to this cohort" in the daily plan.
+- **Added:** **System › Program settings**:
+  - mentor observation forms per visit (default 3)
+  - 1 trainee survey per visit
+  - which day types count as field visits
+  - field-visit mapping by template, and cohort mapping (template, field-week dates, trainers, mentor links)
+  - a card listing the open items.
 
-### 3 · Sign-in and persona selection (Sign-in demo)
-1. The trainee signs in with **Temporary ID + password**. On first sign-in, the one-time password is followed by setting their own password.
-2. The persona screen lists all five personas with a status: Available, Needs Admin approval, Pending approval, Not approved.
-3. **Trainee** opens the Trainee dashboard straight away.
-4. **Any other persona** shows "Request X access?" with name, ID, requested persona and approval status. **Send request to Admin** creates a pending request, and the user carries on as Trainee.
+### 2 · User and role management
+- **Modified:** Admin issues temporary IDs again. Use **Users › New user › No ATTUID yet**, or **Trainee sign-in › New hire with a temporary ID**, or add new hires to a cohort. A sign-in slip opens straight away. Existing temporary IDs show up so none are duplicated.
+- **Modified:** new users have **no role** until one is assigned. The Users page has a "No role yet" tab, and there are a dashboard alert and a bell notification.
+- **Modified:** roles are chips grouped as Classroom (Trainee, Instructor), Field (Mentor) and System (Administrator, Super User). A person can hold several roles.
+- **Modified:** at first sign-in, anyone with no role picks one from a dropdown (Trainee, Instructor or Mentor) and gets it straight away.
+  - **Roles › Roles picked at first sign-in** lists these choices with **Looks right** / **Correct**.
+  - A choice that doesn't match the person's WebPhone title is flagged.
+- **Kept:** multiple roles are shown everywhere ("+1 persona" on Users, "also Instructor" on Trainees, the role switcher at sign-in).
 
-### 4 · Admin notification and approval (User management › Access requests)
-- **Notification:** the bell (top right) lists each pending request: user's name, temporary ID or ATTUID, requested persona and "Pending approval". The Dashboard and the sidebar also show the count.
-- **Access requests screen:**
-  - Filters: Pending, Approved, Rejected, All, plus search and persona filter.
-  - **Approve** shows a verification checklist. "How you verified" is required for Administrator and Super User.
-  - **Reject** needs a reason; the person keeps Trainee only.
-  - **Remove access** takes back an approved persona.
-  - Each decision emails the user and is written to the Audit log.
-- Pending requests can also be approved or rejected from **Roles** and from the person's record.
+### 3 · Cohort and trainer management
+- **Modified:** a cohort has **one lead plus any number of co-trainers** (Cohort setup › Trainers: Add trainer, Make lead, Remove).
+- **Modified:** **Assign temporarily** (with dates). Several can run at once, and the trainer keeps access to their own cohorts; the screen says which cohorts they keep.
+- **Kept:** move or extend a trainee, move trainees across cohorts, move a cohort to its next stage.
+- **Added:** **Training › Mentor links**: every trainee-to-mentor link (source: mentor self-link or Admin correction), trainees in field training with no mentor, and Correct / Link / Remove. Also on each cohort's Field visits tab.
 
-### 5 · Role-based access
-- Everyone has **Trainee** by default, including people added by the Admin and bulk imports.
-- Other personas are usable only once approved.
-- In the signed-in view, the persona switcher shows approved personas. Pending ones appear locked, and clicking them is refused with a message. Access is re-checked on every switch, so a persona removed by Admin can't be opened.
-- Users list: "+N persona" and "Access pending" tags, and the role filter matches any persona a person holds.
-- **Roles › Add people** grants a persona on top of what they have; Admin is the approver.
+### 4 · Certificates
+- **Added:** **Training › Certificates** covering every trainee, with View, Generate and Print.
+  - Generating for someone who hasn't met every graduation rule shows the checklist and asks for a reason; it isn't blocked.
+  - Print opens a print-ready certificate (save as PDF from the print dialog). You can also print all issued certificates.
+  - Certificates are available from the cohort's Trainees tab and from reports too.
 
-## Changes to the persona matrix (V3) rows
-- *Add users and issue temporary IDs* → Admin adds users with a company account. Temporary IDs are issued by Instructors only (requirement 1–2).
-- *Choose own role at first sign-in* → choose a persona at sign-in. Trainee is immediate; anything else needs Admin approval (requirements 3–5).
-- All other Admin rows are unchanged, and the 28-row check still passes.
+### 5 · Reporting (rebuilt)
+- **Scope filter:** state and region, applied to every tab.
+- **Overview & drill-down:** all locations → location → cohort → trainee, with a breadcrumb. The trainee page shows completion by week, checkpoints and each field visit.
+- **Trainee progress:** where each trainee is (week and day) against expected completion.
+- **Completion by week:** a W1–W9 heat map by cohort, or by trainee within a cohort.
+- **Checks & surveys:** knowledge checks and exams (scored, average, pass rate), and field-visit survey completion and rating.
+- **Field visits:** per cohort or trainee, observation forms done against required (configured number × visits) and trainee surveys done against visits, plus a list of incomplete visits.
+- **Exports:**
+  - executive workbook (Excel, 6 sheets)
+  - one-page executive summary (print or PDF)
+  - CSV of the current view.
+
+### Removed
+- Operations role, menu and labels (none remained).
+- **Manager**:
+  - manager-email column, editing and alerts
+  - Manager column in reports
+  - weekly scorecard to managers
+  - manager wording in notifications.
+- Collect equipment (it wasn't in the prototype).
+- **Admin approval for roles, including mentors:** the Access requests module, approval screens and the "pending approval" sign-in step are gone. Mentors self-register; the Admin views and corrects.
+
+### Design constraints
+- **ATTUID lookup** on every person field: new user, lead and co-trainers, temporary assignment, add trainees, mentor link, reporting-line override. Each entry is validated against the company directory as you type (name, title and site filled in), with clear errors. Someone who isn't in the portal yet is created from the directory automatically, and a missing role is added automatically (e.g. the Instructor role for a new trainer).
+- **Reporting line from WebPhone:** each person's record shows their supervisor chain from their ATTUID, with Override / Use WebPhone again. It's mocked and labelled "Pending technical check".
+
+## Open items (flagged in the prototype, not decided)
+- One-off closures: kept minimal, "Needed? To confirm".
+- Holiday list: on hold, "May not be needed".
+- Field attendance recording: today the trainee records it, "Pending client confirmation".
+- WebPhone access: mocked, "Pending technical check".
 
 ## Files
 - `app.js` and `data.js`: changed.
-- `styles.css`: Instructor v19 component styles appended, recoloured to the Admin grey scheme; nothing existing removed.
-- `index.html`: unchanged.
+- `styles.css` and `index.html`: unchanged since v6.
