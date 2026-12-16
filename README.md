@@ -1,4 +1,4 @@
-# Fiber Academy · Administrator prototype (v7 · client requirements)
+# Fiber Academy · Administrator prototype (v7.1 · client requirements + UI fixes)
 
 Open `index.html` in Chrome or Edge. Demo date Tue, Nov 10 2026. **Reset** (bottom bar) restores demo data. **Sign-in demo** shows what users see at sign-in.
 
@@ -62,6 +62,25 @@ Open `index.html` in Chrome or Edge. Demo date Tue, Nov 10 2026. **Reset** (bott
 ### Design constraints
 - **ATTUID lookup** on every person field: new user, lead and co-trainers, temporary assignment, add trainees, mentor link, reporting-line override. Each entry is validated against the company directory as you type (name, title and site filled in), with clear errors. Someone who isn't in the portal yet is created from the directory automatically, and a missing role is added automatically (e.g. the Instructor role for a new trainer).
 - **Reporting line from WebPhone:** each person's record shows their supervisor chain from their ATTUID, with Override / Use WebPhone again. It's mocked and labelled "Pending technical check".
+
+## v7.1 · UI fixes
+1. **Program settings › Field-visit mapping by template:** the **Edit** in the Target column is now a visible button that opens the template.
+2. **Program settings › Cohort mapping:** **Open** is now a visible button that opens the cohort's setup.
+3. **Resources are links only.**
+   - The "Add resource" form has a single **Link** field (https://…, required and checked); there's no file upload.
+   - The list shows each item as a link, and the "Link" type is renamed "Web page".
+4. **Evaluation forms: who fills what.**
+   - A new card at the top explains each field visit: the **mentor fills 3 observation forms about the trainee** (the number comes from Program settings), and the **trainee fills 1 overall feedback form about the mentor** and the visit.
+   - The form list is grouped into Field visits and Checkpoints, and each shows *who → about whom* and *how many per visit*.
+   - Each form's page shows Filled by, About and How many.
+   - The trainee form's questions are now about the mentor.
+5. **Mentor links: changing a trainee's mentor.**
+   - Trainees can **Ask to change my mentor** from their dashboard (see Sign-in demo), with a reason.
+   - Requests appear at the top of Mentor links, on the Dashboard, on the bell, and as a count in the sidebar.
+   - **Change mentor** shows the trainee's reason, prefills the mentor they asked for, and needs the new mentor's ATTUID and a reason. It emails the trainee, the old mentor and the new mentor.
+   - **Keep current** needs a short note to the trainee.
+   - Past observation forms stay with the old mentor's name, and a "Recent changes" history is kept.
+   - Every trainee row also has **Change mentor**.
 
 ## Open items (flagged in the prototype, not decided)
 - One-off closures: kept minimal, "Needed? To confirm".
