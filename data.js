@@ -155,16 +155,16 @@ const ROLE_INFO = {
 
 /* ---------- evaluation forms, notifications, reports ---------- */
 const FORMS0 = [
-  { id: "ride", name: "Ride-along evaluation (RIDE)", used: "Weeks 3, 6, 8, 9 · mentors", scale: 5, pass: "Average 3 or more and no criterion at 1", version: 3,
+  { id: "ride", name: "Field visit observation form", used: "Every field visit · filled by the mentor about the trainee", by: "Mentor", about: "Trainee", per: "obs", kind: "field", scale: 5, pass: "Not graded — coaching notes", version: 3,
     fields: ["Safety & PPE on site", "Customer greeting & professionalism", "Drop placement", "ONT install & activation", "Testing & documentation", "Clean-up & site exit", "Asks for help appropriately", "Time management"] },
-  { id: "climb", name: "Climb practical", used: "Week 1 · Day 5 · instructors", scale: 4, pass: "Average 2.5 or more and no parameter at 1", version: 2,
+  { id: "climb", kind: "check", by: "Instructor", about: "Trainee", per: 1, name: "Climb practical", used: "Week 1 · Day 5 · instructors", scale: 4, pass: "Average 2.5 or more and no parameter at 1", version: 2,
     fields: ["Pole inspection & sounding", "Gaff & harness check", "Climbing technique", "Working position at height", "Descent & fall protection"] },
-  { id: "scc", name: "Safety Competency Check · demonstration", used: "Week 3 · Day 4 · instructors", scale: 4, pass: "Exam 80% or more and no item at 1", version: 2,
+  { id: "scc", kind: "check", by: "Instructor", about: "Trainee", per: 1, name: "Safety Competency Check · demonstration", used: "Week 3 · Day 4 · instructors", scale: 4, pass: "Exam 80% or more and no item at 1", version: 2,
     fields: ["Voltage test with FVD", "Glove air test & inspection", "PPE fit & respirator seal check", "Hazard spotting walk-through"] },
-  { id: "cap", name: "Capstone · practical", used: "Week 7 · Day 5 · instructors", scale: 4, pass: "Average 2.5 or more and no parameter at 1", version: 1,
+  { id: "cap", kind: "check", by: "Instructor", about: "Trainee", per: 1, name: "Capstone · practical", used: "Week 7 · Day 5 · instructors", scale: 4, pass: "Average 2.5 or more and no parameter at 1", version: 1,
     fields: ["Safety & site setup", "Drop placement & workmanship", "Connectorization", "Test & turn-up", "Documentation & closeout", "Customer interaction"] },
-  { id: "l1", name: "L1 feedback survey", used: "Weeks 6, 8, 9 · trainees", scale: 5, pass: "Not graded", version: 1,
-    fields: ["This week's training prepared me for live work.", "My mentor explained each step before I did it.", "I feel ready to complete a standard install on my own.", "What would have helped you most this week?"] }];
+  { id: "l1", name: "Field visit feedback (overall)", used: "Every field visit · filled by the trainee about the mentor and the visit", by: "Trainee", about: "Mentor", per: 1, kind: "field", scale: 5, pass: "Not graded", version: 1,
+    fields: ["My mentor explained each step before I did it.", "My mentor kept me safe on site.", "My mentor gave me useful feedback.", "Overall, how was this field visit?", "Anything else about your mentor or this visit?"] }];
 const NOTIF0 = [
   ["Weekly admin summary", "Administrator", "Monday 8:00 AM", ["Monday 8:00 AM", "Friday 4:00 PM", "Daily 8:00 AM"], "Email"],
   ["New user waiting for a role", "Administrator", "In the weekly summary", ["Immediately", "Daily digest", "In the weekly summary"], "Email"],
@@ -175,6 +175,7 @@ const NOTIF0 = [
   ["AT&T ID to link", "Administrator", "When a request comes in", ["When a request comes in", "Daily digest"], "In-app + email"], ["Temporary ID not linked in time", "Administrator", "Weekly digest", ["Daily digest", "Weekly digest"], "In-app + email"]];
 
 /* resources: [title, type, who sees it, applies to, opens in last 30 days, archived note] */
+/* resources are links only (SharePoint or another site) — nothing is uploaded to the portal */
 const RES0 = [["Learning portal home", "Link", ["Trainee", "Instructor"], "Program", 412], ["Fiber safety handbook", "Document", ["Trainee", "Instructor", "Mentor"], "Program", 288],
   ["Asbestos work procedures card", "Handout", ["Trainee", "Instructor", "Mentor"], "Safety Fundamentals", 164], ["Glove air-test & FVD station checklist", "Checklist", ["Instructor"], "Safety Fundamentals", 37],
   ["Repair lab facilitator guide", "Guide", ["Instructor"], "Expert Path Fiber Repair", 12], ["Vehicle, tools & supplies checklist", "Checklist", ["Trainee", "Instructor", "Mentor"], "Onboarding · Vehicle, Tools & Supplies", 95],
@@ -212,3 +213,6 @@ const DIR_EXTRA = [["dr0101", "Denise Ramos", "Director, Field Training", "Dalla
   ["dv5104", "Dalia Vance", "Fiber Technician (new hire)", "Austin", "gk0230"], ["ew5105", "Elliot Ward", "Senior Fiber Technician", "Houston", "mw0220"], ["fm5106", "Farah Malik", "Training Instructor", "San Antonio", "hb0240"]];
 const SITE_SUP = { Dallas: "sl0210", Houston: "mw0220", Austin: "gk0230", "San Antonio": "hb0240", "Oklahoma City": "fo0250" };
 const DIR_TITLE = { TRAINEE: "Fiber Technician (new hire)", INSTRUCTOR: "Training Instructor", MENTOR: "Senior Fiber Technician", ADMINISTRATOR: "Program Administrator", SUPER_USER: "Program Analyst", PENDING: "Fiber Technician" };
+
+/* trainees who asked to change their mentor: [trainee index, wanted mentor (name or ""), reason, days ago] */
+const MREQ0 = [[7, "", "Our schedules never line up — I've missed two visits", 1], [21, "Dee Williams", "I'd like a mentor who works the same shift as me", 0]];
